@@ -106,7 +106,7 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Outfit', 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); padding: 30px 20px; min-height: 100vh; overflow-x: hidden; }
-        .container { max-width: 1150px; margin: 0 auto; }
+        .container { max-width: 1600px; margin: 0 auto; }
 
         .en { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.02em; }
         header .en { font-size: 1.1rem; text-transform: none; margin-top: 4px; }
@@ -213,6 +213,16 @@
         .hotel-system { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.82rem; background: #f3e8ff; border: 1px solid #e9d5ff; color: #7e22ce; white-space: nowrap; }
         .hotel-pts { color: #7e22ce; font-weight: 700; white-space: nowrap; }
         .hotel-cancel { font-size: 0.82rem; color: var(--text-muted); }
+
+        /* Wider hotel layout; keep horizontal scrolling inside each table on mobile. */
+        .hotel-table table { min-width: 1100px; font-size: 1rem; }
+        .hotel-table th { font-size: .9rem; }
+        .hotel-table th, .hotel-table td { padding: 12px 10px; width: auto; }
+        .hotel-table th:first-child, .hotel-table td:first-child { min-width: 230px; }
+        .hotel-table .nightly-rate { min-width: 160px; font-variant-numeric: tabular-nums; }
+        .hotel-table .nightly-rate span { display: block; white-space: nowrap; }
+        .hotel-table .hotel-name { font-size: 1rem; }
+
         .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 
         /* ═══ CRUD Edit Mode ════════════════════════════════ */
@@ -1760,7 +1770,7 @@ function applyStore() {
         var id = entry[0], cells = entry[1];
         var tr = document.querySelector('[data-eid="' + id + '"]');
         if (!tr) return;
-        var tds = tr.querySelectorAll('td:not(.row-actions)');
+        var tds = tr.querySelectorAll('td:not(.row-actions):not(.nightly-rate)');
         cells.forEach(function(html, i) {
             if (!tds[i]) return;
             /* Auto-fix for Ticket column (index 6) if it contains a raw URL */
@@ -2078,8 +2088,8 @@ function saveTripHeader() {
 
 /* ── Edit row ───────────────────────────────────────────────── */
 function editRow(tr) {
-    var tds  = Array.from(tr.querySelectorAll('td:not(.row-actions)'));
-    var ths  = Array.from(tr.closest('table').querySelectorAll('thead th:not(.th-actions)'));
+    var tds  = Array.from(tr.querySelectorAll('td:not(.row-actions):not(.nightly-rate)'));
+    var ths  = Array.from(tr.closest('table').querySelectorAll('thead th:not(.th-actions):not(.nightly-heading)'));
     _ctx.editRow = tr;
 
     var html = '<h3 style="color:var(--accent)">✏️ 編輯行</h3>';
@@ -2102,7 +2112,7 @@ function editRow(tr) {
 function saveRowEdit() {
     var tr = _ctx.editRow; if (!tr) return hideModal();
     var isHotel = !!tr.closest('.hotel-section');
-    var tds  = Array.from(tr.querySelectorAll('td:not(.row-actions)'));
+    var tds  = Array.from(tr.querySelectorAll('td:not(.row-actions):not(.nightly-rate)'));
     var inputs = document.querySelectorAll('#crud-dialog input[data-idx]');
     var saved  = [];
 
@@ -2125,7 +2135,7 @@ function saveRowEdit() {
             td.outerHTML = getFlightTdHtml(i, val);
         }
         /* Refetch the TD since outerHTML replaces it */
-        var newTds = tr.querySelectorAll('td:not(.row-actions)');
+        var newTds = tr.querySelectorAll('td:not(.row-actions):not(.nightly-rate)');
         saved[i] = newTds[i].outerHTML;
     });
 
@@ -2137,7 +2147,7 @@ function saveRowEdit() {
 function openAddModal(tbody) {
     _ctx.addTbody = tbody;
     var isHotel = !!tbody.closest('.hotel-section');
-    var ths = Array.from(tbody.closest('table').querySelectorAll('thead th:not(.th-actions)'));
+    var ths = Array.from(tbody.closest('table').querySelectorAll('thead th:not(.th-actions):not(.nightly-heading)'));
     var html = '<h3 style="color:var(--accent)">＋ 新增一行</h3>';
 
     if (isHotel) {
@@ -2420,5 +2430,66 @@ function _showToast(msg) {
 })();
 
 </script>
+
+<script>
+/* Derived display only: original totals and stored row schemas stay intact. */
+(function () {
+    function nightlyParts(price, nights, notes) {
+        if (!Number.isFinite(nights) || nights <= 0) return [];
+        var actual = notes.match(/實際只收\s*([\d,]+(?:\.\d+)?)/);
+        var currency = price.match(/TWD|NT\s*\$|THB|JPY|USD|HKD|฿|¥/i);
+        if (actual && currency) price = currency[0] + ' ' + actual[1];
+        var parts = price.split(/\s*\+\s*/);
+        var result = [];
+        var aliases = {'฿':'THB', '¥':'JPY'};
+        for (var part of parts) {
+            part = part.trim();
+            var points = part.match(/^(?:([\d,]+(?:\.\d+)?)\s*(?:P(?:oints?)?\b|點|積分)|(?:點數|積分|Points?)\s*([\d,]+(?:\.\d+)?))$/i);
+            var cash = part.match(/^(TWD|NT\s*\$|THB|JPY|USD|HKD|฿|¥)\s*([\d,]+(?:\.\d+)?)$/i);
+            var suffix = part.match(/^([\d,]+(?:\.\d+)?)\s*(TWD|THB|JPY|USD|HKD|฿|¥)$/i);
+            var value, unit, isPoints = !!points;
+            if (points) { value = points[1] || points[2]; unit = '點／晚'; }
+            else if (cash || suffix) {
+                value = cash ? cash[2] : suffix[1];
+                unit = (cash ? cash[1] : suffix[2]).toUpperCase();
+                unit = aliases[unit] || (/^NT/.test(unit) ? 'TWD' : unit);
+            } else return []; // Preserve ambiguity rather than guess a unit or partial amount.
+            var amount = Number(value.replace(/,/g, '')) / nights;
+            var formatted = amount.toLocaleString('zh-TW', {maximumFractionDigits: 2});
+            result.push({text: isPoints ? formatted + ' ' + unit : unit + ' ' + formatted + '／晚', points: isPoints});
+        }
+        return result;
+    }
+    function refresh() {
+        observer.disconnect();
+        document.querySelectorAll('.hotel-table table').forEach(function(table) {
+            var heading = table.querySelector('thead tr');
+            if (heading && !heading.querySelector('.nightly-heading')) {
+                var th = document.createElement('th');
+                th.className = 'nightly-heading';
+                th.innerHTML = '每晚房價／點數<div class="en">Per night</div>';
+                heading.insertBefore(th, heading.children[7] || null);
+            }
+            table.querySelectorAll('tbody tr').forEach(function(row) {
+                var cells = Array.from(row.querySelectorAll('td:not(.nightly-rate):not(.row-actions):not(.td-copy)'));
+                if (cells.length < 8) return;
+                var rate = row.querySelector('.nightly-rate');
+                if (!rate) { rate = document.createElement('td'); rate.className = 'nightly-rate'; row.insertBefore(rate, cells[7]); }
+                var price = cells[6].cloneNode(true);
+                price.querySelectorAll('.note,.en').forEach(function(el) { el.remove(); });
+                var parts = nightlyParts(price.textContent.trim(), Number(cells[4].textContent.trim()), cells[7].textContent);
+                rate.replaceChildren();
+                if (!parts.length) { rate.textContent = '—'; rate.title = '總價、幣別或晚數不足，無法計算'; return; }
+                rate.title = '總價 ÷ 晚數；有註明實際收款時採實收金額，最多顯示兩位小數';
+                parts.forEach(function(part) { var span = document.createElement('span'); span.className = part.points ? 'hotel-pts' : 'price'; span.textContent = part.text; rate.appendChild(span); });
+            });
+        });
+        observer.observe(document.querySelector('.container'), {childList:true, subtree:true, characterData:true});
+    }
+    var observer = new MutationObserver(refresh);
+    document.addEventListener('DOMContentLoaded', refresh);
+})();
+</script>
+
 </body>
 </html>
