@@ -1793,18 +1793,11 @@ function applyStore() {
         var id = entry[0], cells = entry[1];
         var tr = document.querySelector('[data-eid="' + id + '"]');
         if (!tr) return;
-        var tds = tr.querySelectorAll('td:not(.flight-placeholder):not(.row-actions):not(.nightly-rate)');
-        cells.forEach(function(html, i) {
-            if (!tds[i]) return;
-            /* Auto-fix for Ticket column (index 6) if it contains a raw URL */
-            if (i === 6 && html.indexOf('http') !== -1 && html.indexOf('link-badge') === -1) {
-                var temp = document.createElement('div'); temp.innerHTML = html;
-                var rawVal = temp.textContent.trim();
-                tds[i].outerHTML = getFlightTdHtml(6, rawVal);
-            } else {
-                tds[i].outerHTML = html;
-            }
-        });
+        // Restore the complete saved row before adding display-only controls.
+        // Older rows can have fewer cells than newer saved edits.
+        tr.innerHTML = cells.filter(function(html) {
+            return !/class=["'][^"']*(?:td-copy|row-actions|nightly-rate)/.test(html);
+        }).join('');
     });
 
     /* 6. Trip header edits */
@@ -1818,6 +1811,7 @@ function applyStore() {
     });
 
     /* Recalculate stats after everything is applied */
+    if (window.refreshTravelTables) window.refreshTravelTables();
     updateSummaryStats();
 }
 
@@ -2111,8 +2105,8 @@ function saveTripHeader() {
 
 /* ── Edit row ───────────────────────────────────────────────── */
 function editRow(tr) {
-    var tds  = Array.from(tr.querySelectorAll('td:not(.flight-placeholder):not(.row-actions):not(.nightly-rate)'));
-    var ths  = Array.from(tr.closest('table').querySelectorAll('thead th:not(.flight-placeholder):not(.th-actions):not(.nightly-heading)'));
+    var tds  = Array.from(tr.querySelectorAll('td:not(.flight-placeholder):not(.td-copy):not(.row-actions):not(.nightly-rate)'));
+    var ths  = Array.from(tr.closest('table').querySelectorAll('thead th:not(.flight-placeholder):not(.th-copy):not(.th-actions):not(.nightly-heading)'));
     _ctx.editRow = tr;
 
     var html = '<h3 style="color:var(--accent)">✏️ 編輯行</h3>';
@@ -2135,7 +2129,7 @@ function editRow(tr) {
 function saveRowEdit() {
     var tr = _ctx.editRow; if (!tr) return hideModal();
     var isHotel = !!tr.closest('.hotel-section');
-    var tds  = Array.from(tr.querySelectorAll('td:not(.flight-placeholder):not(.row-actions):not(.nightly-rate)'));
+    var tds  = Array.from(tr.querySelectorAll('td:not(.flight-placeholder):not(.td-copy):not(.row-actions):not(.nightly-rate)'));
     var inputs = document.querySelectorAll('#crud-dialog input[data-idx]');
     var saved  = [];
 
@@ -2158,7 +2152,7 @@ function saveRowEdit() {
             td.outerHTML = getFlightTdHtml(i, val);
         }
         /* Refetch the TD since outerHTML replaces it */
-        var newTds = tr.querySelectorAll('td:not(.flight-placeholder):not(.row-actions):not(.nightly-rate)');
+        var newTds = tr.querySelectorAll('td:not(.flight-placeholder):not(.td-copy):not(.row-actions):not(.nightly-rate)');
         saved[i] = newTds[i].outerHTML;
     });
 
@@ -2170,7 +2164,7 @@ function saveRowEdit() {
 function openAddModal(tbody) {
     _ctx.addTbody = tbody;
     var isHotel = !!tbody.closest('.hotel-section');
-    var ths = Array.from(tbody.closest('table').querySelectorAll('thead th:not(.flight-placeholder):not(.th-actions):not(.nightly-heading)'));
+    var ths = Array.from(tbody.closest('table').querySelectorAll('thead th:not(.flight-placeholder):not(.th-copy):not(.th-actions):not(.nightly-heading)'));
     var html = '<h3 style="color:var(--accent)">＋ 新增一行</h3>';
 
     if (isHotel) {
@@ -2488,26 +2482,41 @@ function _showToast(msg) {
         document.querySelectorAll('.passenger-section .table-wrap table').forEach(function(table) {
             var header = table.querySelector('thead tr');
             if (!header) return;
-            var original = Array.from(header.querySelectorAll('th:not(.flight-placeholder):not(.th-copy):not(.th-actions)'));
             var labels = ['方向','出發','抵達','班機','PNR','機型','票','支付','票價','備註'];
-            var positions = original.map(function(th) {
-                var clone = th.cloneNode(true); clone.querySelectorAll('.en').forEach(function(el) { el.remove(); });
-                return labels.indexOf(clone.textContent.trim());
-            });
-            var missing = labels.map(function(label,index) { return index; }).filter(function(index) { return positions.indexOf(index) < 0; });
-            if (!header.querySelector('.flight-placeholder')) missing.forEach(function(index) {
-                var th = document.createElement('th'); th.className = 'flight-placeholder';
-                th.textContent = labels[index];
-                header.insertBefore(th, header.children[index] || null);
-            });
+            var original = Array.from(header.querySelectorAll('th:not(.th-copy):not(.th-actions)'));
+            if (!table.dataset.flightColumns) {
+                table.dataset.flightColumns = JSON.stringify(original.map(function(th) {
+                    var clone = th.cloneNode(true); clone.querySelectorAll('.en').forEach(function(el) { el.remove(); });
+                    return labels.indexOf(clone.textContent.trim());
+                }));
+            }
+            var positions = JSON.parse(table.dataset.flightColumns);
+            if (original.length !== 10) {
+                original.forEach(function(th) { th.remove(); });
+                labels.forEach(function(label) {
+                    var th = document.createElement('th'); th.textContent = label;
+                    header.insertBefore(th, header.querySelector('.th-copy,.th-actions'));
+                });
+            }
             table.querySelectorAll('tbody tr').forEach(function(row) {
-                if (row.querySelector('.flight-placeholder')) return;
-                var cells = row.querySelectorAll('td:not(.td-copy):not(.row-actions)');
-                var occupied = positions.slice(0, cells.length);
-                var blanks = labels.map(function(label,index) { return index; }).filter(function(index) { return occupied.indexOf(index) < 0; });
-                blanks.forEach(function(index) {
-                    var td = document.createElement('td'); td.className = 'dash flight-placeholder'; td.textContent = '—';
-                    row.insertBefore(td, row.children[index] || null);
+                var cells = Array.from(row.querySelectorAll('td:not(.td-copy):not(.row-actions)'));
+                // Some older edits saved an extra empty cell after Notes.
+                while (cells.length > 10 && /^(?:[\s—–-]*|\s*📋\s*)$/.test(cells[cells.length-1].textContent)) cells.pop().remove();
+                if (cells.length === 10) return;
+                if (cells.length > 10) {
+                    cells.slice(10).forEach(function(td) {
+                        if (td.textContent.trim()) cells[9].append(document.createElement('br'), document.createTextNode(td.textContent));
+                        td.remove();
+                    });
+                    return;
+                }
+                var mapped = [];
+                cells.forEach(function(td,index) { mapped[positions[index] === undefined ? index : positions[index]] = td; });
+                cells.forEach(function(td) { td.remove(); });
+                labels.forEach(function(label,index) {
+                    var td = mapped[index];
+                    if (!td) { td = document.createElement('td'); td.className = 'dash'; td.textContent = '—'; }
+                    row.insertBefore(td, row.querySelector('.td-copy,.row-actions'));
                 });
             });
         });
@@ -2536,6 +2545,7 @@ function _showToast(msg) {
         observer.observe(document.querySelector('.container'), {childList:true, subtree:true, characterData:true});
     }
     var observer = new MutationObserver(refresh);
+    window.refreshTravelTables = refresh;
     document.addEventListener('DOMContentLoaded', refresh);
 })();
 </script>
