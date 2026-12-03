@@ -1432,7 +1432,7 @@
             <div class="note" style="padding:16px 22px;font-size:0.85rem;line-height:1.7;">
                 <p>每格上方為該幣別合計，下方分列機票與飯店。機票含各年度所有已列旅客（ALEX、MARK、FRANK 等），飯店含所有已列訂房，未按人分攤。</p>
                 <p>依年度分頁明細自動更新，跨年旅程歸於所在分頁。各幣別分開加總，不換算匯率；括號內換算參考金額不重複計入。往返票價只計已填金額，空白、「—」及「如上」不另計。飯店備註「實際只收」以實收金額計算。</p>
-                <p>積分按體系、哩程按航空分列，僅加總明確填寫的數字。2023–2024 住宿資料不完整，其他年度也可能有待補資料；表內為已記錄金額。國家趟數依旅程標題的國旗統計。</p>
+                <p>積分按體系、哩程按航空分列，僅加總明確填寫的數字。2023–2024 住宿資料不完整，其他年度也可能有待補資料；表內為已記錄金額。國家趟數依旅程標題的國旗統計，並辨識泰國、日本的城市名稱與機場代碼；已刪除行程不計入。</p>
             </div>
         </section>
     </div><!-- /tab-grand -->
@@ -1444,6 +1444,7 @@ function switchTab(year, btn) {
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + year).classList.add('active');
     btn.classList.add('active');
+    if (year === 'grand' && window.refreshTravelSummary) window.refreshTravelSummary();
 }
 </script>
 
@@ -1660,7 +1661,11 @@ function updateGrandSummary() {
         var counts = {};
         trips.forEach(function(trip) {
             var dest = trip.querySelector('.trip-dest');
-            var flags = dest ? dest.textContent.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) : [];
+            var destination = dest ? dest.textContent : '';
+            var flags = destination.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) || [];
+            // User-added trips may use a city or airport name without a flag.
+            if (/Bangkok|曼谷|泰國|\b(?:BKK|DMK)\b/i.test(destination)) flags.push('🇹🇭');
+            if (/Japan|日本|福岡|東京|大阪|札幌|名古屋|\b(?:Tokyo|Sapporo|Osaka|Fukuoka|Nagoya|NRT|HND|KIX|CTS|NGO|FUK)\b/i.test(destination)) flags.push('🇯🇵');
             Array.from(new Set(flags || [])).forEach(function(flag) { counts[flag] = (counts[flag] || 0) + 1; });
         });
         var data = collectYearExpenses(tab);
@@ -1671,6 +1676,11 @@ function updateGrandSummary() {
     });
     addRow('合計', tripTotal, countries, total);
 }
+
+window.refreshTravelSummary = function() {
+    if (window.refreshTravelTables) window.refreshTravelTables();
+    updateSummaryStats();
+};
 
 /* ── MongoDB sync helpers ───────────────────────────────────── */
 function setSyncStatus(state) {
