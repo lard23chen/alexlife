@@ -256,6 +256,11 @@
         #tab-grand td.price { font-variant-numeric: tabular-nums; }
         #tab-grand td .note { font-size: .85rem; line-height: 1.65; color: var(--text-muted); font-weight: 400; margin-top: 6px; white-space: pre-line; }
         #tab-grand tbody tr:nth-child(even) { background: #f8fafc; }
+        #tab-grand .annual-total td { background: #eef6ff; border-bottom: 2px solid #cbdff3; padding: 12px; }
+        #tab-grand .annual-total td:first-child { text-align: left; color: #075985; font-weight: 700; white-space: nowrap; }
+        #tab-grand .annual-total td:last-child { text-align: left; }
+        .annual-total-amounts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+        .annual-total-amounts span { white-space: nowrap; color: #15803d; font-weight: 700; font-variant-numeric: tabular-nums; }
 
         /* Wider hotel layout; keep horizontal scrolling inside each table on mobile. */
         .hotel-table table { min-width: 1100px; font-size: 1rem; }
@@ -1458,7 +1463,7 @@
                 </table>
             </div>
             <div class="note" style="padding:16px 22px;font-size:0.85rem;line-height:1.7;">
-                <p>每格上方為該幣別合計，下方分列機票與飯店。機票含各年度所有已列旅客（ALEX、MARK、FRANK 等），飯店含所有已列訂房，未按人分攤。</p>
+                <p>每格上方為該幣別合計，下方分列機票與飯店；各年度下方另列「年度合計」，彙整機票與飯店現金花費，各幣別分列、不換匯。積分／哩程按體系保留於該年度右欄。機票含各年度所有已列旅客（ALEX、MARK、FRANK 等），飯店含所有已列訂房，未按人分攤。</p>
                 <p>依年度分頁明細自動更新，跨年旅程歸於所在分頁。各幣別分開加總，不換算匯率；括號內換算參考金額不重複計入。往返票價只計已填金額，空白、「—」及「如上」不另計。飯店備註「實際只收」以實收金額計算。</p>
                 <p>積分按體系、哩程按航空分列，僅加總明確填寫的數字。2022–2024 飯店已依來源 HOTEL 頁籤補登；原表未註明幣別的金額不納入現金合計，空白日期不推估晚數。各年度表內均為已記錄金額。國家趟數依旅程標題的國旗統計，並辨識泰國、日本的城市名稱與機場代碼；已刪除行程不計入。</p>
             </div>
@@ -1680,6 +1685,19 @@ function updateGrandSummary() {
         reward.style.whiteSpace = 'pre-line';
         if (year === '合計') row.style.cssText = 'background:#f0fdf4;font-weight:700;';
         body.appendChild(row);
+        if (year !== '合計') {
+            var subtotal = document.createElement('tr'); subtotal.className = 'annual-total';
+            var label = document.createElement('td'); label.colSpan = 3; label.textContent = year + ' 年度合計';
+            var values = document.createElement('td'); values.colSpan = 6;
+            var amounts = document.createElement('div'); amounts.className = 'annual-total-amounts';
+            ['TWD', 'JPY', 'THB', 'HKD', 'USD'].forEach(function(code) {
+                var amount = (data.cash.flight[code] || 0) + (data.cash.hotel[code] || 0);
+                if (!amount) return;
+                var item = document.createElement('span'); item.textContent = code + ' ' + num(amount); amounts.appendChild(item);
+            });
+            if (!amounts.children.length) amounts.textContent = '無已記錄現金花費';
+            values.appendChild(amounts); subtotal.append(label, values); body.appendChild(subtotal);
+        }
     }
     Array.from(document.querySelectorAll('.tab-content')).filter(function(tab) {
         return /^tab-\d{4}$/.test(tab.id);
