@@ -19,7 +19,7 @@
 | 編號 | 類別 | 檔名 (相對路徑) | 說明 | 資料來源 / API | 專屬規範文檔 |
 |------|------|----------------|------|---------------|-------------|
 | 26 | 投資 | `Stock_Portfolio.html` | 台股/美股個股交易記錄與持股損益估算 (CRUD) | Vercel API / MongoDB (`AlexLIFE.Stock_Portfolio`) | `REPORT_SPEC_STOCK_PORTFOLIO.md` |
-| 27 | 旅遊 | `Travel_Tickets_2026.html` | 2026 旅遊票券統計與行程管理 (CRUD) | MongoDB (`TravelTicketsDB`) | `REPORT_SPEC_TRAVEL_2026.md` |
+| 27 | 旅遊 | `Travel_Tickets_2026.html` | 2026 旅遊票券統計與行程管理 (CRUD) | MongoDB (`TravelTicketsDB`) | [REPORT_SPEC_TRAVEL_2026.html](REPORT_SPEC_TRAVEL_2026.html) |
 | 28 | 營運 | `Team_Resources.html` | 團隊資源索引與常用連結管理 (CRUD) | Google Apps Script API | `REPORT_SPEC_TEAM_RESOURCES.md` |
 | 29 | 保險 | `A_Insurance_Report.html` | 保單資產管理系統 (CRUD) | Express API / MongoDB (`AlexLIFE.Insurance`) | `REPORT_SPEC_INSURANCE.md` |
 | 30 | 旅遊 | *(外部)* `Streamlit App` | 旅遊即時記帳助手 | Streamlit Cloud + MongoDB | `REPORT_SPEC_TRAVEL_EXPENSE_APP.md` |

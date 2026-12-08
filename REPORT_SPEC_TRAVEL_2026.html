@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旅遊票券管理系統｜規範文件</title>
+
+    <style>
+        #pw-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #0a0a0a;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #pw-box {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            padding: 48px 40px;
+            background: #1e1e1e;
+            border-radius: 16px;
+            border: 1px solid #333;
+            min-width: 320px;
+        }
+        #pw-box .icon { font-size: 4rem; margin-bottom: 16px; }
+        #pw-box h2 { color: #9c27b0; margin: 0 0 8px; font-size: 1.6rem; }
+        #pw-box p  { color: #94a3b8; margin: 0 0 24px; font-size: 0.9rem; }
+        #pw-input {
+            width: 100%; box-sizing: border-box;
+            padding: 12px 16px; font-size: 1.1rem;
+            background: #121212; color: #e0e0e0;
+            border: 2px solid #444; border-radius: 8px;
+            outline: none; letter-spacing: 0.15em;
+            margin-bottom: 14px;
+            transition: border-color 0.2s;
+        }
+        #pw-input:focus { border-color: #9c27b0; }
+        #pw-input.shake {
+            animation: shake 0.35s ease;
+            border-color: #ef4444;
+        }
+        @keyframes shake {
+            0%,100%{transform:translateX(0)}
+            20%{transform:translateX(-8px)}
+            40%{transform:translateX(8px)}
+            60%{transform:translateX(-6px)}
+            80%{transform:translateX(6px)}
+        }
+        #pw-btn {
+            width: 100%; padding: 12px;
+            background: #9c27b0; color: #fff;
+            border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 700;
+            cursor: pointer; transition: background 0.2s;
+        }
+        #pw-btn:hover { background: #7b1fa2; }
+        #pw-err { color: #ef4444; font-size: 0.85rem; margin-top: 10px; min-height: 1.2em; }
+    </style>
+    <script>
+        (function () {
+            var KEY = 'alex_life_auth';
+            function unlock() {
+                var el = document.getElementById('pw-overlay');
+                if (el) el.remove();
+            }
+            function verify(pw) {
+                return pw === atob('MDkxODIxNjAwMQ==');
+            }
+            function trySubmit() {
+                var pw = document.getElementById('pw-input').value;
+                if (verify(pw)) {
+                    sessionStorage.setItem(KEY, '1');
+                    unlock();
+                } else {
+                    var inp = document.getElementById('pw-input');
+                    inp.classList.remove('shake');
+                    void inp.offsetWidth;
+                    inp.classList.add('shake');
+                    document.getElementById('pw-err').textContent = '密碼錯誤，請再試一次';
+                    inp.value = '';
+                    inp.focus();
+                }
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                if (sessionStorage.getItem(KEY) === '1') { unlock(); return; }
+                document.getElementById('pw-input').addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') trySubmit();
+                });
+                document.getElementById('pw-btn').addEventListener('click', trySubmit);
+                document.getElementById('pw-input').focus();
+            });
+        })();
+    </script>
+    
+<style>
+:root{color-scheme:light;--ink:#17233b;--muted:#52647a;--line:#dce6f0;--blue:#0369a1}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#f5f8fc;color:var(--ink);font:16px/1.85 system-ui,"Microsoft JhengHei",sans-serif}header{background:#fff;border-bottom:1px solid var(--line);padding:28px max(24px,calc((100vw - 1400px)/2))}header p{color:var(--muted);margin:8px 0 0}.links{display:flex;gap:24px;flex-wrap:wrap}a{color:var(--blue);text-underline-offset:4px}.layout{max-width:1448px;margin:28px auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;padding:0 24px}aside{align-self:start;position:sticky;top:20px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;max-height:calc(100vh - 40px);overflow:auto}aside strong{display:block;margin-bottom:12px}aside a{display:block;font-size:.9rem;line-height:1.6;margin:8px 0;text-decoration:none}aside .level-3{padding-left:14px}article{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px}h1{font-size:1.9rem;line-height:1.45;margin:0 0 24px}h2{font-size:1.5rem;color:var(--blue);margin:36px 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{font-size:1.15rem;margin-top:28px}h4{font-size:1rem}p,ul,ol{margin:14px 0}li{margin:5px 0}blockquote{border-left:4px solid #38bdf8;background:#f0f9ff;margin:0 0 24px;padding:8px 18px;color:#164e63}pre{overflow:auto;background:#142439;color:#eff6ff;border-radius:10px;padding:20px;line-height:1.65;font-size:.88rem}code{font-family:Consolas,monospace;overflow-wrap:anywhere}p code,li code,td code{background:#eff4f8;padding:2px 5px;border-radius:4px}.table-scroll{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;min-width:540px;font-size:.94rem}th,td{padding:12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf5fc}tbody tr:nth-child(even){background:#f8fafc}hr{border:0;border-top:1px solid var(--line);margin:32px 0}@media(max-width:860px){.layout{grid-template-columns:1fr;padding:0 16px;gap:16px}aside{position:static;max-height:280px}article{padding:20px}header{padding:20px}h1{font-size:1.5rem}}@media print{aside,.links,#pw-overlay{display:none}body{background:white}.layout{display:block;padding:0;margin:0}article{border:0;padding:0}pre{white-space:pre-wrap}a{color:inherit}h2,h3{break-after:avoid}}
+</style></head><body>    <div id="pw-overlay">
+        <div id="pw-box">
+            <div class="icon">🏠</div>
+            <h2>ALEX 生活管理</h2>
+            <p>請輸入密碼以繼續</p>
+            <input id="pw-input" type="password" placeholder="密碼" autocomplete="off">
+            <button id="pw-btn">進入</button>
+            <div id="pw-err"></div>
+        </div>
+    </div><header><nav class="links"><a href="ALEX_Life_Catalog.html">回生活管理目錄</a><a href="Travel_Tickets_2026.html">開啟旅遊票券頁面</a></nav><p>旅遊系統規範 · HTML 閱讀版 · 整理日期 2026/12/08</p></header><main class="layout"><aside aria-label="章節目錄"><strong>章節目錄</strong><a class="level-1" href="#section-1">2026 旅遊票券統計與管理系統 (Travel Tickets Overview 2026)</a><a class="level-2" href="#section-2">現行版本補充（2026/12/08）</a><a class="level-2" href="#section-3">視覺規範 (Visual Specifications)</a><a class="level-3" href="#section-4">1. 核心配色與風格 (Theme &amp; Style)</a><a class="level-3" href="#section-5">2. 佈局組件 (Layout Components)</a><a class="level-2" href="#section-6">功能組件 (Functional Components)</a><a class="level-3" href="#section-7">1. 數據連動與統計 (Dynamic Stats)</a><a class="level-3" href="#section-8">2. 資料持久化與 CRUD (Persistence &amp; Editing)</a><a class="level-3" href="#section-9">5. 飯店區塊管理 (Hotel Section)</a><a class="level-3" href="#section-14">3. 多分頁管理 (Tab Navigation)</a><a class="level-3" href="#section-15">4. 航班方向標籤 (Directional Badges)</a><a class="level-2" href="#section-16">技術架構與部署 (Technical Stack &amp; Deployment)</a><a class="level-3" href="#section-17">1. 部署環境 (Deployment)</a><a class="level-3" href="#section-18">2. 資料庫與持久化 (Databases)</a><a class="level-2" href="#section-19">近期功能異動紀錄 (Recent Feature Additions)</a><a class="level-3" href="#section-20">1. 備註欄 (Notes Column) — 2026-05-08</a><a class="level-3" href="#section-21">2. 複製列功能 (Copy Row Feature) — 2026-05-08</a><a class="level-3" href="#section-22">3. 完整 Data Schema — 2026-05-08</a><a class="level-3" href="#section-23">4. 飯店區塊補齊 — 2026-06-02</a><a class="level-3" href="#section-24">5. 修正 2027 飯店無法新增 bug — 2026-06-09</a><a class="level-3" href="#section-25">6. 已過去行程淺灰底色 (Past Trip Gray Background) — 2026-06-22</a><a class="level-3" href="#section-26">7. 修正日期星期註記重複插入 bug (Weekday Annotation Corruption) — 2026/07/07</a></aside><article><blockquote>
+<p>本文件適用於 alexlife 旅遊網站；頁面沿用網站的瀏覽器端密碼介面。</p>
+</blockquote>
+<h1 id="section-1">2026 旅遊票券統計與管理系統 (Travel Tickets Overview 2026)</h1>
+<h2 id="section-2">現行版本補充（2026/12/08）</h2>
+<p>本節記錄目前旅遊頁面已實作的行為；後方保留原規範與歷史異動紀錄。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>現行規範</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>網頁與文件</td>
+<td>旅遊頁面為 Travel_Tickets_2026.html；本 HTML 是 alexlife 目錄的旅遊規範入口。</td>
+</tr>
+<tr>
+<td>版面</td>
+<td>內容最大寬度 1600px；機票依方向、出發、抵達、班機、PNR、機型、票、支付、票價、備註統一為 10 個資料欄，手機以表格內橫向捲動閱讀。</td>
+</tr>
+<tr>
+<td>飯店每晚金額</td>
+<td>保留原始 8 個資料欄，顯示時另產生「每晚房價／點數」；以總價除晚數，最多兩位小數，現金與點數分開計算。派生欄不寫入儲存資料。</td>
+</tr>
+<tr>
+<td>缺漏資料</td>
+<td>沒有幣別的金額不納入幣別合計；沒有入住或退房日期不推估晚數。</td>
+</tr>
+<tr>
+<td>歷史飯店補登</td>
+<td>已依 Google Sheets 指定 HOTEL 頁籤補登 2022–2024 年共 30 筆飯店紀錄，對應 9 趟行程；日期、價格、取消期限與備註以來源紀錄為準。</td>
+</tr>
+<tr>
+<td>年度總表</td>
+<td>每年分列各幣別的機票、飯店與合計，年度下方另列「年度合計」；最下方列跨年度總合。不同幣別不換匯，積分／哩程按體系分列。</td>
+</tr>
+<tr>
+<td>複製功能</td>
+<td>總表不顯示複製按鈕；航班列仍支援複製，操作按鈕不得存成資料欄。</td>
+</tr>
+<tr>
+<td>刪除行程與航班</td>
+<td>使用雲端 store 的 deleted 識別碼排除，總表同步扣除；同旅客航班全部刪除時收起該表格與旅客標籤。</td>
+</tr>
+<tr>
+<td>資料還原</td>
+<td>完整還原 rowEdits 儲存列，再統一欄位與產生操作按鈕；相容舊版少欄表格，排除誤存的尾端複製圖示或空欄。</td>
+</tr>
+<tr>
+<td>統計更新</td>
+<td>載入雲端資料、儲存編輯及切換總表時重新計算目前資料。</td>
+</tr>
+</tbody></table></div>
+<p>規範中的訂房資料是已記錄項目，不能單憑有資料便判定實際入住或購票成功；總表不推定取消、退款或匯率。</p>
+<hr>
+<h2 id="section-3">視覺規範 (Visual Specifications)</h2>
+<h3 id="section-4">1. 核心配色與風格 (Theme &amp; Style)</h3>
+<ul>
+<li><strong>視覺風格</strong>：簡約現代感，採用 <strong>Apple-style</strong> 的圓角與陰影效果。</li>
+<li><strong>字體規範</strong>：標題使用 <code>Outfit</code> 字體（現代感），內文搭配 <code>Noto Sans TC</code> 以確保繁體中文的可讀性。</li>
+<li><strong>配色方案 (CSS Variables)</strong>：<ul>
+<li><code>--accent</code>: <code>#0284c7</code> (Sky Blue) - 用於主標題與主要統計數字。</li>
+<li><code>--accent2</code>: <code>#4f46e5</code> (Indigo) - 用於標籤與導航狀態。</li>
+<li><code>--go</code>: <code>#059669</code> (Emerald Green) - 去程或成功狀態。</li>
+<li><code>--back</code>: <code>#dc2626</code> (Red) - 回程或刪除狀態。</li>
+<li><code>--gold</code>: <code>#b45309</code> (Amber) - PNR 訂位代號或特殊強調。</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-5">2. 佈局組件 (Layout Components)</h3>
+<ul>
+<li><strong>狀態面板 (Status Panel)</strong>：右上角懸浮窗，顯示「網頁部署時間」與「資料存檔時間」。</li>
+<li><strong>摘要卡片 (Summary Cards)</strong>：四欄式網格佈局，包含總行程數、目的地加總（BKK/日本）及航空公司清單。</li>
+<li><strong>行程區塊 (Trip Card)</strong>：每個行程以獨立卡片封裝，頭部包含 Trip 編號、目的地圖示與日期區間。</li>
+<li><strong>表格設計 (Flight Table)</strong>：採用 <code>word-break: break-word</code> 與固定寬度配置，確保在不同螢幕尺寸下內容不溢出。</li>
+</ul>
+<hr>
+<h2 id="section-6">功能組件 (Functional Components)</h2>
+<h3 id="section-7">1. 數據連動與統計 (Dynamic Stats)</h3>
+<ul>
+<li><strong>自動統計功能</strong>：JavaScript 會即時掃描 DOM 中的 <code>.trip</code> 與 <code>.flight-no</code>。</li>
+<li><strong>目的地關鍵字過濾</strong>：自動偵測行程標題中的關鍵字（如：🇹🇭, BKK, 🇯🇵, KIX 等）並更新摘要卡片。</li>
+<li><strong>航空公司動態彙整</strong>：自動提取所有航班代碼，並彙整不重複的航空公司清單顯示於卡片。</li>
+</ul>
+<h3 id="section-8">2. 資料持久化與 CRUD (Persistence &amp; Editing)</h3>
+<ul>
+<li><strong>管理員編輯模式</strong>：點擊右下角按鈕並輸入編輯密碼後開啟 CRUD 工具列。</li>
+<li><strong>編輯功能</strong>：支援標題、航班資訊、飯店明細的即時編輯（In-place Editing）。</li>
+<li><strong>數據儲存</strong>：<ul>
+<li><strong>優先級 1</strong>：遠端 MongoDB (REST API)。</li>
+<li><strong>優先級 2</strong>：本地 LocalStorage (離線存取)。</li>
+</ul>
+</li>
+<li><strong>自動對齊</strong>：編輯完成後自動呼叫統計函數與同步機制。</li>
+</ul>
+<h3 id="section-9">5. 飯店區塊管理 (Hotel Section)</h3>
+<h4 id="section-10">5.1 結構規範</h4>
+<p>每個 <code>.trip</code> 卡片必須包含 <code>.hotel-section</code>，位於 <code>.passenger-section</code> 之後、<code>.trip</code> 關閉前：</p>
+<pre><code class="language-html">&lt;div class=&quot;hotel-section&quot;&gt;
+    &lt;div class=&quot;hotel-section-title&quot;&gt;🏨 飯店 Hotels&lt;/div&gt;
+    &lt;div class=&quot;hotel-table&quot;&gt;&lt;table&gt;
+        &lt;thead&gt;&lt;tr&gt;
+            &lt;th&gt;酒店&lt;/th&gt;&lt;th&gt;體系&lt;/th&gt;&lt;th&gt;入住&lt;/th&gt;&lt;th&gt;退房&lt;/th&gt;
+            &lt;th&gt;晚數&lt;/th&gt;&lt;th&gt;支付&lt;/th&gt;&lt;th&gt;價錢&lt;/th&gt;&lt;th&gt;備註&lt;/th&gt;
+        &lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+        &lt;!-- 資料列 or 佔位符 --&gt;
+        &lt;/tbody&gt;
+    &lt;/table&gt;&lt;/div&gt;
+&lt;/div&gt;
+</code></pre>
+<p><strong>⚠️ 尚未確認飯店時：保持 <code>&lt;tbody&gt;&lt;/tbody&gt;</code> 空白即可，切勿插入 <code>colspan</code> 佔位列。</strong></p>
+<blockquote>
+<p><strong>原因</strong>：<code>&lt;tr&gt;&lt;td colspan=&quot;8&quot;&gt;...&lt;/td&gt;&lt;/tr&gt;</code> 只有 1 個 <code>&lt;td&gt;</code>，當使用者在編輯模式下點擊該列的 ✏️ 按鈕時，<code>editRow()</code> 只能看到 1 個欄位，導致表單破損、資料無法正常輸入。新增飯店資料請一律使用「＋ 新增一行」按鈕。</p>
+</blockquote>
+<h4 id="section-11">5.2 資料列格式</h4>
+<pre><code class="language-html">&lt;tr&gt;
+  &lt;td class=&quot;hotel-name&quot;&gt;酒店名稱&lt;/td&gt;
+  &lt;td&gt;&lt;span class=&quot;hotel-system&quot;&gt;IHG&lt;/span&gt;&lt;/td&gt;  &lt;!-- 或 class=&quot;dash&quot;&gt;— --&gt;
+  &lt;td class=&quot;hotel-dates&quot;&gt;4/12&lt;/td&gt;
+  &lt;td class=&quot;hotel-dates&quot;&gt;4/17&lt;/td&gt;
+  &lt;td class=&quot;note&quot; style=&quot;text-align:center&quot;&gt;5&lt;/td&gt;
+  &lt;td class=&quot;note&quot;&gt;大戶(4708)&lt;/td&gt;
+  &lt;td class=&quot;price&quot;&gt;THB 30,000&lt;/td&gt;  &lt;!-- 含 Points/哩/里 → 自動套用 class=&quot;hotel-pts&quot; --&gt;
+  &lt;td class=&quot;note&quot;&gt;含早餐&lt;/td&gt;       &lt;!-- 或 class=&quot;dash&quot;&gt;— --&gt;
+&lt;/tr&gt;
+</code></pre>
+<p><strong>體系標籤 (<code>.hotel-system</code>)：</strong> 紫色小標籤，常見值：<code>IHG</code>、<code>IHG 私享</code>、<code>Marriott</code>、<code>Marriott 私享</code>、<code>Hilton</code>、<code>Agoda</code>、<code>私享</code>。</p>
+<p><strong>價錢欄自動判斷：</strong> 若值包含 <code>Point</code>、<code>積分</code>、<code>哩</code>、<code>里</code> 等關鍵字，JS 自動套用 <code>.hotel-pts</code>（紫色加粗）；否則套用 <code>.price</code>。</p>
+<h4 id="section-12">5.3 新增飯店資料（操作流程）</h4>
+<p><strong>方式一：管理員模式（推薦）</strong></p>
+<ol>
+<li>右下角點 ✏️ 編輯 → 輸入密碼</li>
+<li>找到該 trip 的 🏨 飯店 Hotels 表格</li>
+<li>點表格下方「＋ 新增一行」按鈕，填入欄位後儲存</li>
+<li>資料同步至 LocalStorage / MongoDB</li>
+</ol>
+<p><strong>方式二：直接編輯 HTML</strong>
+在對應 trip 的 <code>.hotel-section tbody</code> 新增 <code>&lt;tr&gt;</code> 資料列（格式見 5.2）。</p>
+<h4 id="section-13">5.4 原始版本覆蓋率紀錄</h4>
+<p>以下保留原文件的歷史狀態；目前資料依各年度頁面與雲端紀錄為準，飯店補登及總表以本頁「現行版本補充」為準。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>狀態</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2027 Trip 1–2</td>
+<td>有結構，tbody 空白，可在編輯模式下新增</td>
+</tr>
+<tr>
+<td>2026 Trip 1, 2, 4, 5</td>
+<td>已填入完整資料</td>
+</tr>
+<tr>
+<td>2026 Trip 3（聖誕跨年）</td>
+<td>有結構，待補資料（空白 tbody）</td>
+</tr>
+<tr>
+<td>2025 Trip 1–5</td>
+<td>已填入完整資料</td>
+</tr>
+<tr>
+<td>2024 T1–T7</td>
+<td>有結構，待補資料（空白 tbody）</td>
+</tr>
+<tr>
+<td>2023 T1–T4</td>
+<td>有結構，待補資料（空白 tbody）</td>
+</tr>
+<tr>
+<td>2022 T1</td>
+<td>已填入完整資料</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-14">3. 多分頁管理 (Tab Navigation)</h3>
+<ul>
+<li>支援 2027 (計劃)、2026 (當前)、2025 (歷史) 及 2022-2024 (歷史) 的切換。</li>
+<li>歷史頁面採用淡化處理（Desaturated color scheme），區分當前與過去數據。</li>
+</ul>
+<h3 id="section-15">4. 航班方向標籤 (Directional Badges)</h3>
+<ul>
+<li><strong>Outbound (去程)</strong>：綠色主題標籤。</li>
+<li><strong>Inbound (回程)</strong>：紅色主題標籤。</li>
+<li><strong>自定義區段</strong>：支援非標準區段（如 URT↔DMK）的標籤生成。</li>
+</ul>
+<hr>
+<h2 id="section-16">技術架構與部署 (Technical Stack &amp; Deployment)</h2>
+<h3 id="section-17">1. 部署環境 (Deployment)</h3>
+<ul>
+<li><strong>前端網頁 (Frontend)</strong>：託管於 <strong>GitHub Pages</strong>，提供靜態 HTML/JS 存取。</li>
+<li><strong>後端 API (Backend)</strong>：運行於 <strong>Vercel Serverless Functions</strong>，處理與 MongoDB 的資料交換。</li>
+<li><strong>自動化 (CI/CD)</strong>：透過 Git Push 觸發 GitHub Actions 或 Vercel 自動部署。</li>
+</ul>
+<h3 id="section-18">2. 資料庫與持久化 (Databases)</h3>
+<ul>
+<li><strong>主要資料庫 (Primary DB)</strong>：<strong>MongoDB Atlas</strong> (Cloud Database)，儲存行程增刪、修改及標題編輯等持久化數據。</li>
+<li><strong>備援與快取 (Local Cache)</strong>：<strong>瀏覽器 LocalStorage</strong>，確保在網路斷線或 API 故障時，使用者仍能存取並暫存編輯內容。</li>
+<li><strong>資料結構 (Data Schema)</strong>：<ul>
+<li><code>deleted</code>: 紀錄已刪除組件的 Unique ID。</li>
+<li><code>added</code>: 儲存新插入行的 HTML 片段。</li>
+<li><code>tripEdits</code>: 儲存行程標題、日期與標籤的覆蓋屬性。</li>
+<li><code>lastUpdated</code>: 紀錄最後一次同步的時間戳記。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="section-19">近期功能異動紀錄 (Recent Feature Additions)</h2>
+<h3 id="section-20">1. 備註欄 (Notes Column) — 2026-05-08</h3>
+<ul>
+<li><strong>背景</strong>：2027 Tab 的 Trip 2 日本行程需要紀錄 ALEX 與 MARK 的個別備註。</li>
+<li><strong>實作</strong>：在對應 <code>&lt;thead&gt;</code> 加入 <code>&lt;th&gt;備註&lt;/th&gt;</code>，每列補上 <code>&lt;td class=&quot;dash&quot;&gt;—&lt;/td&gt;</code> 或實際備註文字。</li>
+<li><strong>範圍</strong>：僅影響 2027 Trip 2 的航班表格。</li>
+</ul>
+<h3 id="section-21">2. 複製列功能 (Copy Row Feature) — 2026-05-08</h3>
+<ul>
+<li><strong>背景</strong>：編輯模式需要快速複製某旅客的航班列到另一個 Trip。</li>
+<li><strong>實作</strong>：<ol>
+<li>每列右側新增「複製」按鈕（<code>.copy-row-btn</code>），點擊後開啟目標選單（<code>#copy-target-menu</code>，<code>position:fixed</code>）。</li>
+<li>選單選項：<ul>
+<li><strong>同 Trip 插入</strong>：直接在當前 <code>tbody</code> 最後插入，欄位間以 <code>|</code> 分隔顯示。</li>
+<li><strong>至其他 [Trip]</strong>：將複製 HTML 存入 localStorage / MongoDB 的目標 Trip <code>&lt;tbody&gt;</code>。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li><strong>旅客判斷</strong>：從 <code>.table-wrap</code> 往上查找 <code>.passenger-label &gt; .p-badge</code>，取得 ALEX / MARK 等標籤，對應至正確的 <code>.passenger-section</code>。</li>
+<li><strong>儲存格式</strong>：<code>{ id, html }</code> 存入 store 的 <code>added[tbodyEid]</code> 陣列。</li>
+<li><strong>CSS 注意</strong>：選單使用 <code>position:fixed</code>，座標以 <code>getBoundingClientRect()</code> 取得 viewport 位置，<strong>不加</strong> <code>window.scrollY</code> / <code>window.scrollX</code>，否則會有偏移 bug。</li>
+</ul>
+<h3 id="section-22">3. 完整 Data Schema — 2026-05-08</h3>
+<p>localStorage / MongoDB store 欄位說明：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>deleted</code></td>
+<td>已刪除元件的 <code>data-eid</code> 集合</td>
+</tr>
+<tr>
+<td><code>added</code></td>
+<td>新增航班列 <code>{ [tbodyEid]: [{id, html}] }</code></td>
+</tr>
+<tr>
+<td><code>addedSections</code></td>
+<td>新增旅客區塊 <code>{ [tripEid]: [{id, html}] }</code></td>
+</tr>
+<tr>
+<td><code>addedTrips</code></td>
+<td>新增行程 <code>{ [tabId]: [{id, html}] }</code></td>
+</tr>
+<tr>
+<td><code>rowEdits</code></td>
+<td>編輯列 <code>{ [trEid]: [cellHtml, ...] }</code></td>
+</tr>
+<tr>
+<td><code>tripEdits</code></td>
+<td>編輯行程標題 <code>{ [tripEid]: {dest, dates, tag} }</code></td>
+</tr>
+<tr>
+<td><code>lastUpdated</code></td>
+<td>最後同步時間（zh-TW locale string）</td>
+</tr>
+</tbody></table></div>
+<h3 id="section-23">4. 飯店區塊補齊 — 2026-06-02</h3>
+<ul>
+<li><strong>背景</strong>：2024 T1–T7、2023 T1–T4、2026 Trip 3 原本缺少 <code>.hotel-section</code>，導致管理員模式無法新增飯店資料。</li>
+<li><strong>修正</strong>：補齊上述共 12 個 trip 的 <code>hotel-section</code>（含佔位符），確保所有 Tab 所有 trip 結構一致。</li>
+<li><strong>規範</strong>：詳見上方「5. 飯店區塊管理」章節。</li>
+</ul>
+<h3 id="section-24">5. 修正 2027 飯店無法新增 bug — 2026-06-09</h3>
+<ul>
+<li><strong>根因</strong>：2027 Trip 1–2 的 hotel <code>&lt;tbody&gt;</code> 各有一個 <code>&lt;tr&gt;&lt;td colspan=&quot;8&quot;&gt;— 飯店資料待補 —&lt;/td&gt;&lt;/tr&gt;</code> 佔位列。在編輯模式下點擊該列 ✏️ 按鈕時，<code>editRow()</code> 只找到 1 個 <code>&lt;td&gt;</code>（colspan 列），導致表單僅顯示 1 個欄位，完全無法輸入完整飯店資料。</li>
+<li><strong>修正</strong>：移除 2027 Trip 1、Trip 2 hotel <code>&lt;tbody&gt;</code> 內的 colspan 佔位 <code>&lt;tr&gt;</code>，改為空白 tbody。</li>
+<li><strong>規範更新</strong>：<strong>禁止使用 colspan 佔位列</strong>；尚未有飯店資料時 tbody 應保持空白（詳見 §5.1）。</li>
+<li><strong>影響範圍</strong>：現有 localStorage / MongoDB 中已存的飯店資料不受影響（data-eid 未變動）。</li>
+</ul>
+<hr>
+<h3 id="section-25">6. 已過去行程淺灰底色 (Past Trip Gray Background) — 2026-06-22</h3>
+<ul>
+<li><strong>背景</strong>：旅程結束日早於當天的行程，需在視覺上與未來行程做區別，方便快速識別。</li>
+<li><strong>實作</strong>：<ul>
+<li>新增 CSS class <code>.trip-past</code>，設定整個 trip 卡片 (<code>background: #f3f4f6</code>)、trip header (<code>#e8eaed</code>)、hotel section (<code>#edeef0</code>) 為淺灰色。</li>
+<li><strong>2026 Tab</strong> 中，結束日已過的行程手動加上 <code>trip-past</code> class：<ul>
+<li>Trip 1（2026/06/11–06/21）</li>
+<li>Trip 4（2026/02/11–02/22）</li>
+<li>Trip 5（2026/04/09–04/19）</li>
+</ul>
+</li>
+<li><strong>2025 / 2024 / 2023 / 2022 Tab</strong>：所有 trip 均為過去，透過 CSS 選擇器（<code>#tab-2025 .trip</code> 等）統一套用淺灰底色，不需個別加 class。</li>
+<li>歷史 Tab 的 <code>.trip-header</code> 同步從 <code>#f8fafc</code> 調整為 <code>#e8eaed</code>，與 2026 past trip 保持一致。</li>
+</ul>
+</li>
+<li><strong>維護注意</strong>：當 2026 Tab 的 Trip 2（09/18）與 Trip 3（12/24）結束後，需手動在其 <code>&lt;div class=&quot;trip&quot;&gt;</code> 加上 <code>trip-past</code> class，或考慮未來改為 JS 依日期自動判斷。</li>
+</ul>
+<hr>
+<h3 id="section-26">7. 修正日期星期註記重複插入 bug (Weekday Annotation Corruption) — 2026/07/07</h3>
+<ul>
+<li><strong>症狀</strong>：trip 日期顯示為 <code>2027/02/0(日)2(二) – 2027/02/1(一)5(日)</code> 之類的錯亂字串。</li>
+<li><strong>根因</strong>：<code>addDayOfWeek()</code> 原以 <code>/(\d{4})\/(\d{1,2})\/(\d{1,2})(?!\()/g</code> 附加星期，靠負向預查跳過已註記日期。但對已含註記的文字（HTML 寫死或 tripEdits 存回的值），<code>\d{1,2}</code> 比對日「02」後遇 <code>(</code> 失敗會<strong>回溯成單一數字「0」</strong>，下一字元非 <code>(</code> 使比對成立，於是在日期中間再插入一次星期。</li>
+<li><strong>修正</strong>（<code>addDayOfWeek()</code>，約 2222 行起）：<ol>
+<li>先移除「星期註記後面直接接數字」的無效註記（修復已腐蝕字串，包含存於 localStorage / MongoDB tripEdits 的值）。</li>
+<li>再剝除完整日期後的既有星期註記並<strong>全部重新計算</strong>（canonical；一併自動修正人工填錯的星期，如 2027/02/15 實為週一、原寫死為（日））。</li>
+<li>附加註記的預查改為 <code>(?![\d(])</code>，杜絕回溯部分比對。</li>
+<li><code>.hotel-dates</code>（M/D 格式）分支同步改為剝除既有註記後重算。</li>
+</ol>
+</li>
+<li><strong>冪等性</strong>：函式重複執行結果不變，tripEdits 存回已註記字串亦不會再腐蝕。</li>
+</ul>
+<hr>
+<p><em>原始 Markdown 更新日期：2026/07/07；HTML 整理日期：2026/12/08</em></p>
+</article></main></body></html>
