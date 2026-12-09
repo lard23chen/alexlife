@@ -120,7 +120,11 @@
 </tr>
 <tr>
 <td>飯店每晚金額</td>
-<td>保留原始 8 個資料欄，顯示時另產生「每晚房價／點數」；以總價除晚數，最多兩位小數，現金與點數分開計算。派生欄不寫入儲存資料。</td>
+<td>資料欄為 10 欄（酒店、體系、入住、退房、晚數、支付、價錢、備註、現查價、查價日），顯示時另產生「每晚房價／點數」；以總價除晚數，最多兩位小數，現金與點數分開計算。派生欄不寫入儲存資料。</td>
+</tr>
+<tr>
+<td>飯店跌價提醒</td>
+<td>「現查價」與「查價日」為人工填入（無自動查價來源）。現查價低於價錢且同幣別時以紅字標示跌幅與省下金額；幣別不同只提示不比較。未來入住、價錢為現金、且查價日為空或超過 14 天者，列入頁面頂端「待查價」橫幅；積分訂房不納入。詳見異動紀錄第 8 項。</td>
 </tr>
 <tr>
 <td>缺漏資料</td>
@@ -414,5 +418,19 @@
 <li><strong>冪等性</strong>：函式重複執行結果不變，tripEdits 存回已註記字串亦不會再腐蝕。</li>
 </ul>
 <hr>
-<p><em>原始 Markdown 更新日期：2026/07/07；HTML 整理日期：2026/12/08</em></p>
+<h3 id="section-27">8. 飯店跌價提醒 (Price Watch) — 2026/12/09</h3>
+<ul>
+<li><strong>需求</strong>：未來入住的飯店，若價格下跌要能提醒去重訂。</li>
+<li><strong>可行性前提</strong>：IHG / Marriott 無公開查價 API，表中大量「私享」價更只有登入會員後台才看得到；Agoda Partner API 需申請且僅涵蓋 Agoda 訂房；爬蟲會被 bot 偵測攔阻並違反各站 ToS。因此<strong>不做自動查價</strong>，採半自動：人工填入現查價，系統負責結構化比較、跌幅計算與「該去查價了」的提醒。</li>
+<li><strong>新增欄位</strong>（邏輯索引 8、9，一律追加於尾端）：<code>現查價</code>（格式同價錢欄）與 <code>查價日</code>（<code>YYYY/MM/DD</code>，亦接受 <code>M/D</code>）。填了現查價但查價日留空時，存檔自動填入今天，否則該列會因查價日永遠為空而一直留在待查價清單上。</li>
+<li><strong>為何只能追加</strong>：<code>rowEdits</code> 以欄位索引存成陣列，既有飯店列存 8 格、對應 index 0–7；在中間插入欄位會讓所有已存編輯資料錯位。尾端追加則讓舊陣列繼續正確對應，<code>editRow()</code> 的表單欄位本就由 <code>&lt;thead&gt;</code> 動態生成。</li>
+<li><strong>合成儲存格</strong>：<code>.nightly-rate</code> 注入於邏輯索引 7 之前，<code>.td-copy</code> / <code>.row-actions</code> / <code>.flight-placeholder</code> 亦非資料欄。所有索引運算<strong>必須</strong>使用同一組選擇器 <code>td:not(.flight-placeholder):not(.td-copy):not(.row-actions):not(.nightly-rate)</code>（程式中為 <code>HOTEL_CELL_SEL</code>），否則索引錯位。</li>
+<li><strong>既有資料列不改 HTML</strong>：<code>padHotelRows()</code> 於載入時補上缺少的 <code>&lt;td class="dash"&gt;—&lt;/td&gt;</code>（冪等，並涵蓋 <code>added</code> store 還原的新增列）；含 <code>colspan</code> 的列一律跳過。</li>
+<li><strong>積分訂房排除</strong>：<code>parseMoney()</code> 遇 <code>Point</code> / <code>積分</code> / <code>哩</code> / <code>里</code> 回傳 <code>null</code>，既不比價也不列入提醒——獎勵訂房沒有「跌價」，只有獎勵表變動。</li>
+<li><strong>跌幅呈現</strong>：以 <code>data-delta</code> 屬性加 <code>::after</code> 渲染，<strong>不可改成插入子節點</strong>。<code>editRow()</code> 是用 <code>td.textContent</code> 回填編輯表單，加子節點會讓輸入框變成「27,000 ↓10%」而污染資料。</li>
+<li><strong>提醒橫幅</strong>：<code>#price-watch</code> 置於 <code>.tab-bar</code> 之上的全域位置（未來行程橫跨 2026 與 2027 兩個 tab，放進各 tab 的 <code>.summary</code> 會看不到另一邊）；0 筆時整張卡 <code>display:none</code>。<code>pwJump()</code> 必須掛在 <code>window</code> 上，因為橫幅項目以 inline <code>onclick</code> 呼叫而模組本體包在 IIFE 內。</li>
+<li><strong>一併處理</strong>：移除殘留的 11 筆 <code>colspan</code> 佔位列（異動第 5 項只清了 2027 Trip 1–2）。它們正是 <code>editRow()</code> 表單破損的成因，且 <code>padHotelRows()</code> 會把 1 格的列補成 10 格而破圖。</li>
+</ul>
+<hr>
+<p><em>原始 Markdown 更新日期：2026/12/09；HTML 整理日期：2026/12/09</em></p>
 </article></main></body></html>
